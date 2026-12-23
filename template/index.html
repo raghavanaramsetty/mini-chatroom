@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Mini Chatroom</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+</head>
+<body>
+  <div class="app-backdrop">
+    <!-- Join Screen -->
+    <section id="join-screen" class="join-screen" aria-label="Join Mini Chatroom">
+      <div class="join-card">
+        <div class="join-brand">
+          <div class="brand-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="32" height="32" fill="currentColor">
+              <path d="M12 2a10 10 0 0 0-8.66 15l-1.2 4.38 4.49-1.18A10 10 0 1 0 12 2Zm0 18.18a8.15 8.15 0 0 1-4.16-1.14l-.3-.18-2.66.7.71-2.59-.2-.31A8.18 8.18 0 1 1 12 20.18Zm4.49-6.12c-.25-.12-1.46-.72-1.69-.8s-.39-.12-.55.12-.63.8-.78.97-.28.18-.53.06a6.68 6.68 0 0 1-1.97-1.22 7.36 7.36 0 0 1-1.36-1.7c-.14-.24-.01-.37.11-.5s.25-.29.37-.43.16-.25.25-.41.04-.31-.02-.43-.55-1.33-.76-1.82-.4-.41-.55-.42h-.47a.9.9 0 0 0-.65.31 2.74 2.74 0 0 0-.86 2.04 4.76 4.76 0 0 0 1 2.53 10.9 10.9 0 0 0 4.18 3.69c.58.25 1.04.4 1.39.51a3.33 3.33 0 0 0 1.54.1 2.51 2.51 0 0 0 1.65-1.16 2.04 2.04 0 0 0 .14-1.16c-.06-.1-.23-.17-.48-.29Z" />
+            </svg>
+          </div>
+          <div>
+            <h1>Mini Chatroom</h1>
+            <p class="join-subtitle">Private 1-on-1 real-time chat</p>
+          </div>
+        </div>
+
+        <form id="join-form" class="join-form" novalidate>
+          <label for="username-input" class="input-label">Your Display Name</label>
+          <input
+            id="username-input"
+            type="text"
+            maxlength="30"
+            placeholder="e.g. Alex"
+            autocomplete="off"
+            required
+          />
+          <p id="join-error" class="join-error" role="alert" aria-live="polite"></p>
+          <button id="join-btn" type="submit" class="primary-btn">
+            <span>Enter Chat Room</span>
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="5" y1="12" x2="19" y2="12"></line>
+              <polyline points="12 5 19 12 12 19"></polyline>
+            </svg>
+          </button>
+        </form>
+
+        <div class="join-hints">
+          <span>Supports 2 people at a time</span>
+          <span class="dot-sep">•</span>
+          <span>Live ticks &amp; typing status</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Main Chat Interface -->
+    <main id="chat-screen" class="chat-shell hidden" aria-label="Chat room">
+      <header class="chat-header">
+        <div class="peer-info">
+          <div class="avatar" id="peer-avatar">
+            <span id="peer-initials">?</span>
+            <span class="status-dot" id="peer-dot" aria-hidden="true"></span>
+          </div>
+          <div class="peer-meta">
+            <h2 id="peer-name">Waiting for partner…</h2>
+            <p id="peer-status" class="peer-status">Open another tab or share link</p>
+          </div>
+        </div>
+
+        <div class="header-actions">
+          <span id="self-badge" class="self-badge" title="Signed in as"></span>
+          <button
+            id="clear-chat-btn"
+            class="icon-btn"
+            type="button"
+            title="Clear chat"
+            aria-label="Clear chat"
+          >
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="3 6 5 6 21 6"></polyline>
+              <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path>
+              <path d="M10 11v6"></path>
+              <path d="M14 11v6"></path>
+              <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"></path>
+            </svg>
+          </button>
+          <button
+            id="leave-btn"
+            class="icon-btn"
+            type="button"
+            title="Leave chat"
+            aria-label="Leave chat"
+          >
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+              <polyline points="16 17 21 12 16 7"></polyline>
+              <line x1="21" y1="12" x2="9" y2="12"></line>
+            </svg>
+          </button>
+        </div>
+      </header>
+
+      <div id="connection-banner" class="connection-banner hidden" role="status" aria-live="polite">
+        Reconnecting to server…
+      </div>
+
+      <section id="chat-body" class="chat-body" aria-live="polite">
+        <div class="chat-notice">
+          <svg viewBox="0 0 24 24" width="13" height="13" fill="currentColor" aria-hidden="true">
+            <path d="M17 10h-1V7a4 4 0 0 0-8 0v3H7a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2Zm-7-3a2 2 0 1 1 4 0v3h-4V7Z" />
+          </svg>
+          <span>Private 2-person room • Messages stay in this session only</span>
+        </div>
+
+        <div id="messages-list" class="messages-list"></div>
+
+        <div id="typing-indicator" class="typing-row hidden" aria-live="polite">
+          <div class="typing-bubble">
+            <span class="typing-dot"></span>
+            <span class="typing-dot"></span>
+            <span class="typing-dot"></span>
+          </div>
+        </div>
+      </section>
+
+      <button
+        id="scroll-bottom-btn"
+        class="scroll-bottom-btn hidden"
+        type="button"
+        aria-label="Scroll to latest messages"
+      >
+        <span id="unread-badge" class="unread-badge hidden">0</span>
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="6 9 12 15 18 9"></polyline>
+        </svg>
+      </button>
+
+      <!-- Emoji Popover -->
+      <div id="emoji-picker" class="emoji-picker hidden" role="dialog" aria-label="Choose an emoji">
+        <div id="emoji-grid" class="emoji-grid"></div>
+      </div>
+
+      <footer class="chat-footer">
+        <button
+          id="emoji-btn"
+          class="icon-btn footer-icon"
+          type="button"
+          title="Emoji"
+          aria-label="Toggle emoji picker"
+          aria-expanded="false"
+        >
+          <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"></circle>
+            <path d="M8 14s1.5 2 4 2 4-2 4-2"></path>
+            <line x1="9" y1="9" x2="9.01" y2="9"></line>
+            <line x1="15" y1="9" x2="15.01" y2="9"></line>
+          </svg>
+        </button>
+
+        <div class="composer-wrap">
+          <textarea
+            id="message-input"
+            rows="1"
+            maxlength="2000"
+            placeholder="Type a message"
+            aria-label="Type a message"
+          ></textarea>
+        </div>
+
+        <button
+          id="send-btn"
+          class="send-btn"
+          type="button"
+          title="Send message"
+          aria-label="Send message"
+        >
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true">
+            <path d="M2.01 21 23 12 2.01 3 2 10l15 2-15 2z" />
+          </svg>
+        </button>
+      </footer>
+    </main>
+
+    <!-- Clear Chat Confirmation Modal -->
+    <div id="clear-modal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="clear-modal-title">
+      <div class="modal-card">
+        <h3 id="clear-modal-title">Clear this chat?</h3>
+        <p>This will clear all messages for both participants in this session.</p>
+        <div class="modal-actions">
+          <button id="cancel-clear-btn" type="button" class="secondary-btn">Cancel</button>
+          <button id="confirm-clear-btn" type="button" class="danger-btn">Clear chat</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Subtle Toast -->
+    <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+  </div>
+
+  <script src="https://cdn.socket.io/4.7.5/socket.io.min.js" crossorigin="anonymous"></script>
+  <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>
